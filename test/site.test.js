@@ -7,17 +7,16 @@ let browser;
 let page;
 
 beforeAll(async () => {
-    browser = await puppeteer.launch({
-        headless: false
-    });
-    page = await browser.newPage();
-
-    const filePath = "file://" + path.resolve(__dirname, "../index.html");
-    await page.goto(filePath, { waitUntil: "load" });
+      browser = await puppeteer.launch({
+  headless: "new",
+  args: [
+    "--no-sandbox",
+    "--disable-setuid-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+    "--single-process"
+  ]
 });
-
-afterAll(async () => {
-    if (browser) await browser.close();
 });
 
 describe("Automation tests for Login / Home site", () => {
