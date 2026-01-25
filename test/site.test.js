@@ -7,16 +7,31 @@ let browser;
 let page;
 
 beforeAll(async () => {
-      browser = await puppeteer.launch({
-  headless: "true",
-  args: [
-    "--no-sandbox",
-    "--disable-setuid-sandbox",
-    "--disable-dev-shm-usage",
-    "--disable-gpu",
-    "--single-process"
-  ]
+    browser = await puppeteer.launch({
+        // חשוב: true ללא מרכאות, או "new" במרכאות
+        headless: true, 
+        args: [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+            "--single-process"
+        ]
+    });
+    
+    // השורה הקריטית שהייתה חסרה:
+    page = await browser.newPage(); 
+    
+    // טעינת הדף הראשוני כדי שהטסט הראשון לא ייכשל
+    const filePath = "file://" + path.resolve(__dirname, "../index.html");
+    await page.goto(filePath, { waitUntil: "load" });
 });
+
+// מומלץ להוסיף סגירה של הדפדפן בסוף
+afterAll(async () => {
+    if (browser) {
+        await browser.close();
+    }
 });
 
 describe("Automation tests for Login / Home site", () => {
@@ -44,7 +59,6 @@ describe("Automation tests for Login / Home site", () => {
     });
 
     test("register user shows message", async () => {
-        // נקה קודם את השדות
         await page.evaluate(() => {
             document.getElementById("username").value = "";
             document.getElementById("password").value = "";
@@ -72,14 +86,12 @@ describe("Automation tests for Login / Home site", () => {
     });
 
     test("dark mode button exists and toggles class on login page", async () => {
-     
         const filePath = "file://" + path.resolve(__dirname, "../index.html");
         await page.goto(filePath, { waitUntil: "load" });
 
         const button = await page.$(".toggle-theme");
         expect(button).not.toBeNull();
 
-      
         const initialClass = await page.$eval("body", el => el.className);
         await page.click(".toggle-theme");
         const afterClass = await page.$eval("body", el => el.className);
